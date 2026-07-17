@@ -1,0 +1,54 @@
+mod strx
+
+# String extras: the functions I kept reaching for that aren't builtins.
+
+type Option<a> = Some(a) | None
+
+# Repeat s n times. n <= 0 gives "".
+pub repeat : (s: Str, n: Int) -> <> Str =
+  if n <= 0 then "" else join(col.rep(s, n), "")
+
+# Center s in width using fill (single char). Extra space goes right.
+pub center-with : (s: Str, width: Int, fill: Str) -> <> Str =
+  let gap = width - str.len(s) in
+  if gap <= 0 then s
+  else {
+    let left = gap / 2
+    repeat(fill, left) ++ s ++ repeat(fill, gap - left)
+  }
+
+pub center : (s: Str, width: Int) -> <> Str =
+  center-with(s, width, " ")
+
+# Truncate to width chars, ending with ".." when cut.
+pub truncate : (s: Str, width: Int) -> <> Str =
+  if str.len(s) <= width then s
+  else if width <= 2 then str.slc(s, 0, width)
+  else str.slc(s, 0, width - 2) ++ ".."
+
+# Word-wrap into lines of at most width chars (long words overflow).
+pub wrap : (s: Str, width: Int) -> <> [Str] =
+  let words = str.words(s) in
+  let packed = for w in words fold acc = ([], "") do {
+    let (lines, cur) = acc
+    if cur == "" then (lines, w)
+    else if str.len(cur) + 1 + str.len(w) <= width then (lines, cur ++ " " ++ w)
+    else (lines ++ [cur], w)
+  } in
+  let (lines, last) = packed in
+  if last == "" then lines else lines ++ [last]
+
+# True if s is empty or only whitespace.
+pub is-blank : (s: Str) -> <> Bool =
+  trim(s) == ""
+
+test "repeat" = repeat("ab", 3) == "ababab" && repeat("x", 0) == ""
+test "center even" = center("ab", 6) == "  ab  "
+test "center odd" = center("ab", 5) == " ab  "
+test "center overflow" = center("abcdef", 3) == "abcdef"
+test "truncate fits" = truncate("hi", 5) == "hi"
+test "truncate cuts" = truncate("hello world", 7) == "hello.."
+test "wrap basic" = wrap("a bb ccc dddd", 6) == ["a bb", "ccc", "dddd"]
+test "wrap empty" = wrap("", 10) == []
+test "is-blank" = is-blank("  \t ") && !is-blank(" a ")
+

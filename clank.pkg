@@ -1,0 +1,4 @@
+name = "strx"
+version = "0.1.0"
+description = "String extras for clank: length, repeat, center, truncate, word-wrap"
+repository = "https://github.com/dalurness/clank-strx"
