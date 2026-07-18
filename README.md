@@ -30,3 +30,4 @@ main : () -> <io> () =
 | `is-blank` | `(Str) -> Bool` | empty or whitespace-only |
 
 Run the tests with `clank test src`.
+"# clank-strx" 
